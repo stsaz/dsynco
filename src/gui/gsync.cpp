@@ -589,13 +589,14 @@ err:
 			| (g->show_flags & DS_SYNC_SWAP);
 		while (g->sync_item_i < g->sync_ids.len) {
 			uint n = g->sync_ids.len - g->sync_item_i;
-			int r = g->sync_if->sync(g->diff, (void**)g->sync_ids.ptr + g->sync_item_i, (int*)g->result.ptr, n, f, sync__worker, g);
+			void **ids = g->sync_ids.at<void*>(g->sync_item_i);
+			uint *rows = g->sync_items.at<uint>(g->sync_item_i);
+			int r = g->sync_if->sync(g->diff, ids, (int*)g->result.ptr, n, f, sync__worker, g);
 			if (r < 0)
 				return; // Wait for sync__worker() to be called
 			for (uint i = 0;  i < (uint)r;  i++) {
-				void *id = *g->sync_ids.at<void*>(g->sync_item_i + i);
 				uint res = *g->result.at<int>(i);
-				g->sync_entry_status_update__worker(id, g->sync_item_i + i, (!res) ? DS_SYNC_DONE : DS_SYNC_ERROR);
+				g->sync_entry_status_update__worker(ids[i], rows[i], (!res) ? DS_SYNC_DONE : DS_SYNC_ERROR);
 			}
 			g->sync_item_i += r;
 			ffui_thd_post(sync_status_update, g);
