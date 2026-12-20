@@ -33,7 +33,7 @@ static void sync_f_copy(const char *src, char *dst, uint flags, uint overwrite
 	c.on_complete = on_complete;
 	c.opaque = param;
 	ds_dbglog("sync: copy: '%S' -> '%S'", &src, &dst);
-	ds_copy_run(&c);
+	core->copy_if->copy(&c);
 }
 
 static void sync_f_del(ffvec *input, uint flags
@@ -45,7 +45,7 @@ static void sync_f_del(ffvec *input, uint flags
 	c.test = !!(flags & DS_SYNC_SYNC_TEST);
 	c.on_complete = on_complete;
 	c.opaque = param;
-	ds_trash_run(&c);
+	core->trash_if->trash(&c);
 }
 
 static void op_complete(void *param, int result)

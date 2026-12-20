@@ -164,6 +164,8 @@ static int arg_input(struct args *a, ffstr s)
 #include <cli/diff.h>
 #include <cli/sync.h>
 
+static int bash_completion();
+
 #define O(m)  (void*)FF_OFF(struct args, m)
 static const struct ffarg cmd_root[] = {
 	{ "-debug",    '1',  O(debug) },
@@ -171,8 +173,12 @@ static const struct ffarg cmd_root[] = {
 	{ "-v",        '1',  O(verbose) },
 	{ "-verbose",  '1',  O(verbose) },
 	{ "-version",  '0',  args_version },
+
+	{ "__bash_completion",0,bash_completion },
+
 	{ "diff",      '{',  cmd_diff_init },
 	{ "sync",      '{',  cmd_sync_init },
+
 	{ "\0\1",      's',  args_usage },
 	{ "",          '0',  args_usage },
 };
@@ -209,4 +215,77 @@ void args_destroy(struct args *a)
 {
 	ffvec_free(&a->args);
 	ffmem_free(a->cmd_line);
+}
+
+/** Print the bash-completion script to stdout */
+static int bash_completion()
+{
+	static const char templ_s_s[] = "\
+_dsynco_completions() {\n\
+    local cur=\"${COMP_WORDS[COMP_CWORD]}\"\n\
+    local cmd=\"${COMP_WORDS[1]}\"\n\
+    local opts=\"\"\n\
+\n\
+    if [[ ${COMP_CWORD} -eq 1 ]]; then\n\
+        opts=\"%s\"\n\
+\n\
+    else\n\
+        case \"$cmd\" in\n\
+%s\n\
+        esac\n\
+    fi\n\
+\n\
+    compopt -o filenames\n\
+    if [[ -n \"$opts\" ]]; then\n\
+        mapfile -t COMPREPLY < <(compgen -W \"$opts\" -- \"$cur\")\n\
+    else\n\
+        mapfile -t COMPREPLY < <(compgen -f -- \"$cur\")\n\
+    fi\n\
+}\n\
+\n\
+complete -F _dsynco_completions dsynco\n\
+";
+
+	static const char cmd_templ_s_s[] = "\
+\n\
+            %s)\n\
+                if [[ \"$cur\" == -* ]]; then\n\
+                    opts=\"%s\"\n\
+                fi\n\
+                ;;\n\
+";
+
+	ffvec buf = {}, cmds = {}, params = {};
+
+	for (const struct ffarg *a = cmd_root;  a->name[0];  a++) {
+		if (a->name[0] == '_')
+			continue;
+
+		ffvec_addfmt(&cmds, "%s ", a->name);
+
+		if (a->flags == '{') {
+			struct ffarg_ctx (*cmd_init)(void *obj) = a->value;
+			struct args ax = {};
+			struct ffarg_ctx cx = cmd_init(&ax);
+
+			for (const struct ffarg *a = cx.scheme;  a->name[0];  a++) {
+				ffvec_addfmt(&buf, "%s ", a->name);
+			}
+			buf.len--;
+			((char*)buf.ptr)[buf.len] = '\0';
+
+			ffvec_addfmt(&params, cmd_templ_s_s, a->name, buf.ptr);
+			buf.len = 0;
+		}
+	}
+	cmds.len--;
+	((char*)cmds.ptr)[cmds.len] = '\0';
+
+	ffvec_addfmt(&buf, templ_s_s, cmds.ptr, params.ptr);
+	ffvec_free(&cmds);
+	ffvec_free(&params);
+
+	ffstdout_write(buf.ptr, buf.len);
+	ffvec_free(&buf);
+	return ARG_FIN;
 }

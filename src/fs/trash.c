@@ -146,10 +146,14 @@ end:
 	}
 }
 
-int ds_trash_run(const struct ds_trash_conf *conf)
+static int trash_if_run(const struct ds_trash_conf *conf)
 {
 	struct trash *t = ffmem_new(struct trash);
 	t->conf = *conf;
 	core->task(&t->task, trash_run, t);
 	return 0;
 }
+
+const struct ds_trash_if trash_if = {
+	trash_if_run
+};

@@ -123,7 +123,7 @@ int main(int argc, char **argv)
 
 	x->args.sc.on_complete = done;
 	x->args.sc.opaque = x;
-	ds_sync_run(&x->args.sc);
+	x->core->sync_if->run(&x->args.sc);
 	ec = ds_coreinit.run();
 
 exit:

@@ -49,7 +49,7 @@ static int output_fin(struct copy *c)
 			tc.opaque = c;
 			ds_dbglog("copy: trash: %s", c->o.name);
 			c->o.state = 1;
-			ds_trash_run(&tc);
+			core->trash_if->trash(&tc);
 			return 'asyn';
 		}
 		// fallthrough

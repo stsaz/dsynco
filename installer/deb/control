@@ -1,0 +1,7 @@
+Package: dsynco
+Version: __DSYNCO_VERSION__
+Architecture: __ARCH__
+Section: TODO
+Priority: optional
+Depends: libc6
+Description: Small, fast and portable directory synchronization tool

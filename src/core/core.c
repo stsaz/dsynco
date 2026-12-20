@@ -19,6 +19,8 @@
 ds_core _ds_core;
 ds_core *core = &_ds_core;
 extern const struct ds_sync_if sync_if;
+extern const struct ds_copy_if copy_if;
+extern const struct ds_trash_if trash_if;
 
 struct core {
 	struct ds_core_conf conf;
@@ -223,8 +225,10 @@ static void core_destroy()
 
 extern const ds_file_if _ds_file;
 ds_core _ds_core = {
-	&_ds_file,
-	&sync_if,
+	.file = &_ds_file,
+	.sync_if = &sync_if,
+	.copy_if = &copy_if,
+	.trash_if = &trash_if,
 	.version_str = DS_VER,
 	.exit = core_exit,
 	core_path,

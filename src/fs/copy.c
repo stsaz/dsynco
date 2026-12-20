@@ -174,7 +174,7 @@ end:
 	}
 }
 
-int ds_copy_run(const struct ds_copy_conf *conf)
+int copy_if_run(const struct ds_copy_conf *conf)
 {
 	if (!conf->in_out.len)
 		return -1;
@@ -197,3 +197,7 @@ int ds_copy_run(const struct ds_copy_conf *conf)
 	core->task(&c->task, copy_run, c);
 	return 0;
 }
+
+const struct ds_copy_if copy_if = {
+	copy_if_run
+};

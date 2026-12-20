@@ -2,7 +2,7 @@
 
 CLI_EXE := dsynco$(DOTEXE)
 
-%.o: $(DS_DIR)/src/cli/%.c
+%.o: $(DSYNCO_DIR)/src/cli/%.c
 	$(C) $(CFLAGS) $< -o $@
 
 $(CLI_EXE): main.o \

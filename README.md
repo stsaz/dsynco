@@ -1,5 +1,7 @@
 # dsynco
 
+![](res/dsynco.svg)
+
 dsynco is a small, fast and portable directory synchronization tool for Linux and Windows.
 
 
@@ -98,9 +100,13 @@ git clone https://github.com/stsaz/ffbase
 cd dsynco
 ```
 
+Linux:
+
 ```sh
 bash xbuild.sh
 ```
+
+For Windows:
 
 ```sh
 OS=windows bash xbuild.sh

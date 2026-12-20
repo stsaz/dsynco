@@ -697,7 +697,7 @@ err:
 		c.delete_on_fail = 1;
 		c.on_complete = selected_files_deleted__worker;
 		c.opaque = this;
-		ds_trash_run(&c);
+		core->trash_if->trash(&c);
 	}
 
 	static void selected_files_deleted__worker(void *param, int result)

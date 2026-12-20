@@ -54,6 +54,8 @@ struct ds_coreinit {
 
 typedef struct ds_file_if ds_file_if;
 typedef struct ds_sync_if ds_sync_if;
+typedef struct ds_copy_if ds_copy_if;
+typedef struct ds_trash_if ds_trash_if;
 typedef fftask ds_task;
 typedef fftimerqueue_node ds_timer;
 typedef void (*ds_task_func)(void *param);
@@ -80,6 +82,8 @@ struct ds_core {
 	const ds_file_if *file;
 	/** Sync submodule interface */
 	const ds_sync_if *sync_if;
+	const ds_copy_if *copy_if;
+	const ds_trash_if *trash_if;
 	/** Version string */
 	const char *version_str;
 	fftime_zone tz;
@@ -156,8 +160,6 @@ struct ds_sync_conf {
 	void *opaque;
 };
 
-FF_EXTERN int ds_sync_run(const struct ds_sync_conf *conf);
-
 struct ds_copy_io {
 	char *in, *out;
 };
@@ -177,7 +179,9 @@ struct ds_copy_conf {
 	void *opaque;
 };
 
-FF_EXTERN int ds_copy_run(const struct ds_copy_conf *conf);
+struct ds_copy_if {
+	int (*copy)(const struct ds_copy_conf *conf);
+};
 
 struct ds_trash_conf {
 	ffvec input; // ffstr[], paths to trash
@@ -189,8 +193,9 @@ struct ds_trash_conf {
 	void *opaque;
 };
 
-FF_EXTERN int ds_trash_run(const struct ds_trash_conf *conf);
-
+struct ds_trash_if {
+	int (*trash)(const struct ds_trash_conf *conf);
+};
 
 // FILE
 
@@ -473,6 +478,10 @@ typedef struct snapshot ds_sync_snapshot;
 typedef struct diff ds_sync_diff;
 typedef struct ds_sync_if ds_sync_if;
 struct ds_sync_if {
+	/** Perform diff/sync action according to specified config.
+	Return 0 */
+	int (*run)(const struct ds_sync_conf *conf);
+
 	/** Scan directory (or wildcard pattern) and create snapshot.
 	path: directory path, or path with wildcard in the last component
 	flags: enum DS_SYNC_SCAN

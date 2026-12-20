@@ -19,7 +19,10 @@ static ds_sync_snapshot* sync_scan2(ffstr path, uint flags)
 	return sync_scan(path, flags);
 }
 
+static int sync_if_run(const struct ds_sync_conf *conf);
+
 const struct ds_sync_if sync_if = {
+	sync_if_run,
 	sync_scan2,
 	sync_scan_next,
 	sync_snapshot_free,
@@ -498,7 +501,7 @@ end:
 	sync_close(s, rc);
 }
 
-FF_EXTERN int ds_sync_run(const struct ds_sync_conf *conf)
+static int sync_if_run(const struct ds_sync_conf *conf)
 {
 	struct sync *s = ffmem_new(struct sync);
 	s->conf = *conf;

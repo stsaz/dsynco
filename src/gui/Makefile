@@ -32,10 +32,10 @@ CFLAGS_GUI := $(CFLAGS) $(CFLAGS_GUI)
 %.o: $(FFGUI)/ffgui/winapi/%.c
 	$(C) $(CFLAGS_GUI) $< -o $@
 
-gsync.o: $(DS_DIR)/src/gui/gsync.cpp
+gsync.o: $(DSYNCO_DIR)/src/gui/gsync.cpp
 	$(CXX) $(CXXFLAGS_GUI) $< -o $@
 
-gui-main.o: $(DS_DIR)/src/gui/main.c
+gui-main.o: $(DSYNCO_DIR)/src/gui/main.c
 	$(C) $(CFLAGS) $< -o $@
 
 $(GUI_EXE): gui-main.o gsync.o \
@@ -46,10 +46,10 @@ $(GUI_EXE): gui-main.o gsync.o \
 
 gui-app:
 	$(CP) $(GUI_EXE) \
-		$(DS_DIR)/src/gui/dsynco.ui \
+		$(DSYNCO_DIR)/src/gui/dsynco.ui \
 		$(APP_DIR)
 ifeq "$(OS)" "linux"
-	$(CP) $(DS_DIR)/res/dsynco.desktop \
-		$(DS_DIR)/res/dsynco.svg \
+	$(CP) $(DSYNCO_DIR)/res/dsynco.desktop \
+		$(DSYNCO_DIR)/res/dsynco.svg \
 		$(APP_DIR)
 endif

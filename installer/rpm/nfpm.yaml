@@ -1,0 +1,16 @@
+name: "dsynco"
+version: "__DSYNCO_VERSION__"
+platform: "linux"
+arch: "__ARCH__"
+section: "default"
+priority: "extra"
+license: MIT
+description: |-
+  Small, fast and portable directory synchronization tool.
+depends:
+  - glibc
+contents:
+  - src: opt
+    dst: /opt
+  - src: usr
+    dst: /usr
