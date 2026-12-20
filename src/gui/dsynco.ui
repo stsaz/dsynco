@@ -19,7 +19,14 @@ menu mlist {
 	- "Select All"				A_SEL_ALL	"Ctrl+A"
 	- "Sort by Size"			A_SORT_FILESIZE
 	- "Sort by Date"			A_SORT_FILEDATE
+	- "Filter"					A_FILTER_FOCUS	"Ctrl+F"
 	* "Filter: Include: Both"	A_SHOW_INC_BOTH
+	- -
+	- "Toggle LEFT"		A_TOGGLE_LEFT	"Ctrl+1"
+	- "Toggle EQ"		A_TOGGLE_EQ		"Ctrl+2"
+	- "Toggle NEQ"		A_TOGGLE_NEQ	"Ctrl+3"
+	- "Toggle MOV"		A_TOGGLE_MOV	"Ctrl+4"
+	- "Toggle RIGHT"	A_TOGGLE_RIGHT	"Ctrl+5"
 }
 
 menu mpopup {

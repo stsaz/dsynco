@@ -34,6 +34,7 @@ static const ds_core *core;
 	_(A_SYNC_FDEL), \
 	_(A_SORT_FILESIZE), \
 	_(A_SORT_FILEDATE), \
+	_(A_FILTER_FOCUS), \
 	_(A_SHOW_INC_BOTH), \
 	_(A_INCLUDE_CHANGE), \
 	_(A_EXCLUDE_CHANGE), \
@@ -53,6 +54,11 @@ static const ds_core *core;
 	_(A_DST_DELETE), \
 	_(A_FILTER_NAME), \
 	_(A_SEL_ALL), \
+	_(A_TOGGLE_LEFT), \
+	_(A_TOGGLE_EQ), \
+	_(A_TOGGLE_NEQ), \
+	_(A_TOGGLE_MOV), \
+	_(A_TOGGLE_RIGHT), \
 	_(A_LIST_DISPLAY), \
 	_(A_QUIT), \
 	_(A_ONCLOSE),
@@ -627,6 +633,11 @@ err:
 		this->redraw();
 	}
 
+	void toggle_x(ffui_checkboxxx &cb, uint action) {
+		cb.check(!cb.checked());
+		wmain_action(&this->wmain.wnd, action);
+	}
+
 	static void filter_change(void *param)
 	{
 		struct gsync *g = (struct gsync*)param;
@@ -823,6 +834,17 @@ err:
 		case A_RECENTDAYS_CHANGE:
 			core->timer(&g->timer, -500, filter_change_timer, g); break;
 
+		case A_TOGGLE_LEFT:
+			g->toggle_x(g->wmain.show_left, A_SHOW_LEFT);  break;
+		case A_TOGGLE_EQ:
+			g->toggle_x(g->wmain.show_eq, A_SHOW_EQ);  break;
+		case A_TOGGLE_NEQ:
+			g->toggle_x(g->wmain.show_neq, A_SHOW_NEQ);  break;
+		case A_TOGGLE_MOV:
+			g->toggle_x(g->wmain.show_mov, A_SHOW_MOV);  break;
+		case A_TOGGLE_RIGHT:
+			g->toggle_x(g->wmain.show_right, A_SHOW_RIGHT);  break;
+
 		case A_SHOW_LEFT:
 			g->show_x(g->wmain.show_left, DS_SYNC_LEFT); break;
 		case A_SHOW_EQ:
@@ -842,6 +864,9 @@ err:
 			g->mlist.check(id, g->props.include_both);
 			g->redraw();
 			break;
+
+		case A_FILTER_FOCUS:
+			g->wmain.include.focus();  break;
 
 		case A_SRC_EXEC:
 		case A_DST_EXEC:
